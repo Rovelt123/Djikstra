@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <title>A* Visualisering</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #18181b;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        canvas {
+            background: #27272a;
+            margin: 20px auto;
+            display: block;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+
+        .legend span::before {
+            content: "";
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin-right: 6px;
+            vertical-align: -2px;
+            background: var(--c);
+        }
+
+        #hint {
+            color: #a1a1aa;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>A* Pathfinding</h1>
+<p id="status">Henter data fra Java...</p>
+<p id="hint">Klik på en åben celle for at vælge den som destination.</p>
+
+<canvas id="grid" width="480" height="480"></canvas>
+
+<button id="startBtn" onclick="post('/api/start')">START</button>
+<button id="nextBtn" onclick="post('/api/next')">NEXT</button>
+
+<div class="legend">
+    <span style="--c:#A78BFA">Start</span>
+    <span style="--c:#F87171">Destination</span>
+    <span style="--c:#FCD34D">Afsøgt (i køen)</span>
+    <span style="--c:#60A5FA">Visited</span>
+    <span style="--c:#F97316">Nuværende</span>
+    <span style="--c:#34D399">Korteste vej</span>
+    <span style="--c:#30343B">Væg</span>
+</div>
+
+<script>
+    const canvas = document.getElementById("grid");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.getElementById("status");
+    const startBtn = document.getElementById("startBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const cellSize = 60;
+
+    // Tilstanden kommer fra Java (AStepSearch.getState)
+    let state = null;
+
+    const same = (a, row, col) => a && a[0] === row && a[1] === col;
+
+    function drawGrid() {
+        if (!state) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Slå celle-info op på "row,col"
+        const visited = new Map(state.visited.map(c => [`${c.row},${c.col}`, c]));
+        const frontier = new Map(state.frontier.map(c => [`${c.row},${c.col}`, c]));
+        const path = new Set(state.path.map(([r, c]) => `${r},${c}`));
+
+        for (let row = 0; row < state.grid.length; row++) {
+            for (let col = 0; col < state.grid[row].length; col++) {
+
+                const key = `${row},${col}`;
+                let color = "#E5E7EB";
+
+                if (state.grid[row][col] === 1) color = "#30343B";
+                if (frontier.has(key)) color = "#FCD34D";
+                if (visited.has(key)) color = "#60A5FA";
+                if (path.has(key)) color = "#34D399";
+                if (same(state.current, row, col) && !state.found) color = "#F97316";
+                if (same(state.start, row, col)) color = "#A78BFA";
+                if (same(state.destination, row, col)) color = "#F87171";
+
+                const x = col * cellSize;
+                const y = row * cellSize;
+
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, cellSize - 2, cellSize - 2);
+
+                // Vis g, h og f for celler A* har set
+                const info = visited.get(key) || frontier.get(key);
+                if (info) {
+                    ctx.fillStyle = "#18181b";
+                    ctx.font = "10px Arial";
+                    ctx.textAlign = "left";
+                    ctx.fillText(`g${info.g}`, x + 4, y + 12);
+                    ctx.textAlign = "right";
+                    ctx.fillText(`h${info.h}`, x + cellSize - 6, y + 12);
+                    ctx.textAlign = "center";
+                    ctx.font = "bold 16px Arial";
+                    ctx.fillText(info.f, x + cellSize / 2 - 1, y + cellSize / 2 + 6);
+                }
+
+                // Cellenummer (row,col) nederst i cellen
+                ctx.fillStyle = state.grid[row][col] === 1 ? "#9CA3AF" : "#18181b";
+                ctx.font = "10px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(`(${row},${col})`, x + cellSize / 2 - 1, y + cellSize - 7);
+            }
+        }
+    }
+
+    function updateStatus() {
+        if (state.finished) {
+            statusText.textContent = state.found
+                ? `Destination fundet efter ${state.steps} steps - korteste vej er ${state.path.length - 1} skridt`
+                : `Ingen vej fundet efter ${state.steps} steps`;
+        } else if (state.steps === 0) {
+            statusText.textContent = state.consoleControl
+                ? "Styres fra konsollen - tryk Y i konsollen for første step"
+                : "Klar til søgning - tryk START";
+        } else {
+            statusText.textContent = `Step ${state.steps} - ${state.frontier.length} celler i køen`;
+        }
+
+        // Knapper: deaktiveret når konsollen styrer
+        startBtn.disabled = state.consoleControl;
+        nextBtn.disabled = state.consoleControl || state.steps === 0 || state.finished;
+    }
+
+    function render(newState) {
+        state = newState;
+        drawGrid();
+        updateStatus();
+    }
+
+    async function refresh() {
+        try {
+            const res = await fetch("/api/state");
+            render(await res.json());
+        } catch (e) {
+            statusText.textContent = "Kan ikke få kontakt til Java-serveren - kører AServer?";
+        }
+    }
+
+    async function post(url, body) {
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: body ? JSON.stringify(body) : undefined
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            statusText.textContent = data.error;
+            return;
+        }
+        render(data);
+    }
+
+    // Klik på en celle = vælg den som destination
+    canvas.addEventListener("click", (event) => {
+        if (!state) return;
+        const rect = canvas.getBoundingClientRect();
+        const col = Math.floor((event.clientX - rect.left) / cellSize);
+        const row = Math.floor((event.clientY - rect.top) / cellSize);
+
+        if (state.grid[row][col] === 1) {
+            statusText.textContent = "Det er en væg - vælg en åben celle";
+            return;
+        }
+        if (same(state.start, row, col)) {
+            statusText.textContent = "Det er startcellen - vælg en anden";
+            return;
+        }
+        post("/api/destination", {row, col});
+    });
+
+    // Henter løbende tilstanden, så steps taget i konsollen også vises her
+    refresh();
+    setInterval(refresh, 300);
+</script>
+
+</body>
+</html>
