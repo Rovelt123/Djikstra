@@ -1,6 +1,6 @@
 # Dijkstra og A*
 
-Projektet indeholder to algoritmer til at finde den korteste vej i et grid: **Dijkstra** og **A\***.
+Projektet indeholder to algoritmer til at finde den korteste vej.
 A\* bruger Manhattan-afstand som heuristik.
 
 ## Mit eget arbejde (uden AI)
@@ -24,8 +24,6 @@ Koden ligger i separate klasser, så man tydeligt kan se forskel på mit eget ar
 | [`AServer.java`](src/main/java/app/A/AServer.java) | Javalin-server, der sender data til browseren, og konsolstyring med `Y` |
 | [`visualization.html`](src/main/resources/public/visualization.html) | Selve visualiseringen i browseren |
 
-For at `AStepSearch` kunne genbruge min kode, er `private` fjernet fra nogle få felter og metoder i `A.java` (`grid`, `rows`, `cols`, `heuristic` og `NodeWithDist`).
-Selve logikken i `A` og `ANode` er ikke ændret.
 
 ![Visualisering af A*](visual.png)
 
