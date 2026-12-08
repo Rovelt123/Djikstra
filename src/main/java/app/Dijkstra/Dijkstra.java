@@ -7,37 +7,36 @@ public class Dijkstra {
 
     public static void main(String[] args) {
 
-        // Nodes
-        DijkstraNode Hvidovre = new DijkstraNode("Hvidovre");
-        DijkstraNode Rødovre = new DijkstraNode("Rødovre");
-        DijkstraNode Brøndby = new DijkstraNode("Brøndby");
-        DijkstraNode Valby = new DijkstraNode("Valby");
-        DijkstraNode Albertslund = new DijkstraNode("Albertslund");
-        DijkstraNode Glostrup = new DijkstraNode("Glostrup");
-        DijkstraNode Taastrup = new DijkstraNode("Taastrup");
-        DijkstraNode Vanløse = new DijkstraNode("Vanløse");
+        DijkstraNode Albertslund = DijkstraNode.builder().name("Albertslund").build();
+        DijkstraNode Taastrup = DijkstraNode.builder().name("Taastrup").build();
+        DijkstraNode Vanløse = DijkstraNode.builder().name("Vanløse").build();
 
-        // Hvidovre
-        Hvidovre.addNeighbor(Brøndby, 8.2);
-        Hvidovre.addNeighbor(Glostrup, 10.3);
-        Hvidovre.addNeighbor(Rødovre, 4);
-        Hvidovre.addNeighbor(Valby, 5.3);
+        DijkstraNode Glostrup = DijkstraNode.builder().name("Glostrup")
+            .neighbor(Albertslund, 4.6)
+            .build();
 
-        // Rødovre
-        Rødovre.addNeighbor(Valby, 3.8);
-        Rødovre.addNeighbor(Glostrup, 4.8);
-        Rødovre.addNeighbor(Vanløse, 4.3);
+        DijkstraNode Valby = DijkstraNode.builder().name("Valby")
+            .neighbor(Vanløse, 4.4)
+            .build();
 
-        // Brøndby
-        Brøndby.addNeighbor(Glostrup, 3.2);
-        Brøndby.addNeighbor(Albertslund, 3.2);
-        Brøndby.addNeighbor(Taastrup, 10.4);
+        DijkstraNode Brøndby = DijkstraNode.builder().name("Brøndby")
+            .neighbor(Glostrup, 3.2)
+            .neighbor(Albertslund, 3.2)
+            .neighbor(Taastrup, 10.4)
+            .build();
 
-        // Valby
-        Valby.addNeighbor(Vanløse, 4.4);
+        DijkstraNode Rødovre = DijkstraNode.builder().name("Rødovre")
+            .neighbor(Valby, 3.8)
+            .neighbor(Glostrup, 4.8)
+            .neighbor(Vanløse, 4.3)
+            .build();
 
-        // Glostrup
-        Glostrup.addNeighbor(Albertslund, 4.6);
+        DijkstraNode Hvidovre = DijkstraNode.builder().name("Hvidovre")
+            .neighbor(Brøndby, 8.2)
+            .neighbor(Glostrup, 10.3)
+            .neighbor(Rødovre, 4.0)
+            .neighbor(Valby, 5.3)
+            .build();
 
         Map<String, Object> result = navigateShortestPath(Hvidovre, Taastrup);
         assert result != null;

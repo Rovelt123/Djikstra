@@ -1,26 +1,16 @@
 package app.Dijkstra;
 
-import java.util.HashMap;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Singular;
+
 import java.util.Map;
 
+@Getter
+@Builder
 public class DijkstraNode {
-    private String name;
-    private Map<DijkstraNode, Double> neighbors;
+    private final String name;
 
-    public DijkstraNode(String name) {
-        this.name = name;
-        this.neighbors = new HashMap<>();
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Map<DijkstraNode, Double> getNeighbors() {
-        return neighbors;
-    }
-
-    public void addNeighbor(DijkstraNode neighbor, double weight) {
-        neighbors.put(neighbor, weight);
-    }
+    @Singular 
+    private final Map<DijkstraNode, Double> neighbors;
 }
