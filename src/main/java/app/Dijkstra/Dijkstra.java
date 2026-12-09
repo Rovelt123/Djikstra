@@ -38,7 +38,7 @@ public class Dijkstra {
             .neighbor(Valby, 5.3)
             .build();
 
-        Map<String, Object> result = navigateShortestPath(Hvidovre, Taastrup);
+        Map<String, Object> result = navigateShortestPath(Hvidovre, Albertslund);
         assert result != null;
         if (result.isEmpty()) {
             System.out.println("No shortest path found");

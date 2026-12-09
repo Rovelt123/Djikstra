@@ -11,6 +11,6 @@ import java.util.Map;
 public class DijkstraNode {
     private final String name;
 
-    @Singular 
+    @Singular
     private final Map<DijkstraNode, Double> neighbors;
 }
